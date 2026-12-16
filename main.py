@@ -77,6 +77,15 @@ def check_png(data, where):
     # IHDR first, IEND last (gate: whole PNG, not truncated):
     assert data[12:16] == b"IHDR", f"{where}: no IHDR"
     assert data[-8:-4] == b"IEND", f"{where}: truncated PNG"
+    # IHDR payload: bit depth and colour type must be a
+    # real image layout (palette or RGB), never a stub:
+    bit_depth, colour_type = data[24], data[25]
+    assert bit_depth in (1, 2, 4, 8, 16), (
+        f"{where}: bit depth {bit_depth}"
+    )
+    assert colour_type in (0, 2, 3, 4, 6), (
+        f"{where}: colour type {colour_type}"
+    )
 
 
 def main():
